@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.showcase/
+showcase-cli-*.tgz
+design.md
+.DS_Store

@@ -1,0 +1,11 @@
+{
+  "name": "support-desk-example",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
+  }
+}

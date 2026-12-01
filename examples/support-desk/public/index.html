@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Support Desk</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --text:#111827; --muted:#6b7280; --line:#e5e7eb; --brand:#4f46e5; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; background:var(--bg); color:var(--text); }
+  .app { display:grid; grid-template-columns: 220px 1fr; min-height:100vh; }
+  aside { background:#0f172a; color:#cbd5e1; padding:22px 16px; }
+  aside h1 { color:#fff; font-size:17px; margin:0 0 26px; display:flex; gap:8px; align-items:center; }
+  aside h1 span { background:var(--brand); border-radius:8px; width:26px; height:26px; display:grid; place-items:center; font-size:14px; }
+  aside a { display:block; color:inherit; text-decoration:none; padding:8px 10px; border-radius:8px; margin-bottom:4px; }
+  aside a.active { background:#1e293b; color:#fff; }
+  main { padding:28px 36px; }
+  header { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+  header h2 { margin:0; font-size:22px; }
+  .toolbar { display:flex; gap:12px; align-items:center; }
+  button { font:inherit; border:0; border-radius:9px; padding:9px 16px; cursor:pointer; }
+  .primary { background:var(--brand); color:#fff; font-weight:600; }
+  .ghost { background:#eef2ff; color:var(--brand); }
+  select, input, textarea { font:inherit; border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:#fff; width:100%; }
+  .toolbar select { width:auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:12px 16px; border-bottom:1px solid var(--line); }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); background:#fafafa; }
+  tr.new { animation: flash 2.4s ease-out; }
+  @keyframes flash { from { background:#e0e7ff; } to { background:transparent; } }
+  .pill { font-size:12px; font-weight:600; padding:3px 9px; border-radius:999px; }
+  .Low { background:#ecfdf5; color:#047857; } .Medium { background:#eff6ff; color:#1d4ed8; }
+  .High { background:#fff7ed; color:#c2410c; } .Urgent { background:#fef2f2; color:#b91c1c; }
+  .backdrop { position:fixed; inset:0; background:rgba(15,23,42,.45); display:none; align-items:center; justify-content:center; }
+  .backdrop.open { display:flex; }
+  [role=dialog] { background:#fff; border-radius:16px; width:520px; padding:24px; box-shadow:0 30px 60px rgba(0,0,0,.25); }
+  [role=dialog] h3 { margin:0 0 16px; }
+  .field { margin-bottom:12px; } .field label { display:block; font-size:13px; font-weight:600; margin-bottom:4px; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .actions { display:flex; justify-content:flex-end; gap:10px; margin-top:16px; }
+  [role=status] { position:fixed; right:28px; bottom:28px; background:#111827; color:#fff; padding:12px 18px; border-radius:10px; opacity:0; transform:translateY(10px); transition:.25s; }
+  [role=status].show { opacity:1; transform:none; }
+  .page { display:none; } .page.active { display:block; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <h1><span>✦</span> Support Desk</h1>
+    <a href="#/" data-route="/">Tickets</a>
+    <a href="#/settings" data-route="/settings">Settings</a>
+  </aside>
+  <main>
+    <section class="page" data-page="/">
+      <header>
+        <h2>Tickets</h2>
+        <div class="toolbar">
+          <label for="filter" class="sr">Filter by priority</label>
+          <select id="filter" aria-label="Filter by priority">
+            <option value="">All priorities</option><option>Low</option><option>Medium</option><option>High</option><option>Urgent</option>
+          </select>
+          <button class="primary" id="new-ticket">New ticket</button>
+        </div>
+      </header>
+      <div class="card">
+        <table>
+          <thead><tr><th>#</th><th>Subject</th><th>Customer</th><th>Priority</th><th>Status</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="page" data-page="/settings">
+      <header><h2>Settings</h2></header>
+      <div class="card" style="padding:20px">
+        <div class="field"><label for="team">Team name</label><input id="team" value="Acme Support" /></div>
+        <button class="primary" id="save-settings">Save settings</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="backdrop" id="backdrop">
+  <div role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+    <h3 id="dlg-title">Create ticket</h3>
+    <form id="ticket-form">
+      <div class="row2">
+        <div class="field"><label for="customer">Customer name</label><input id="customer" required /></div>
+        <div class="field"><label for="email">Email</label><input id="email" type="email" required /></div>
+      </div>
+      <div class="field"><label for="subject">Subject</label><input id="subject" required /></div>
+      <div class="field"><label for="priority">Priority</label>
+        <select id="priority"><option>Low</option><option selected>Medium</option><option>High</option><option>Urgent</option></select>
+      </div>
+      <div class="field"><label for="description">Description</label><textarea id="description" rows="3"></textarea></div>
+      <div class="actions">
+        <button type="button" class="ghost" id="cancel">Cancel</button>
+        <button type="submit" class="primary">Create ticket</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div role="status" id="toast"></div>
+
+<script>
+  const tickets = [
+    { id: 1042, subject: 'Password reset email never arrives', customer: 'Grace Hopper', priority: 'Urgent', status: 'Open' },
+    { id: 1041, subject: 'Billing page shows wrong currency', customer: 'Alan Turing', priority: 'Medium', status: 'Pending' },
+    { id: 1040, subject: 'Feature request: dark mode', customer: 'Katherine Johnson', priority: 'Low', status: 'Open' },
+    { id: 1039, subject: 'API returns 500 on bulk import', customer: 'Linus Torvalds', priority: 'High', status: 'Open' },
+  ];
+  const $ = s => document.querySelector(s);
+  let filter = '';
+  function render(highlight) {
+    $('#rows').innerHTML = tickets
+      .filter(t => !filter || t.priority === filter)
+      .map(t => `<tr class="${t.id === highlight ? 'new' : ''}"><td>${t.id}</td><td>${t.subject}</td><td>${t.customer}</td><td><span class="pill ${t.priority}">${t.priority}</span></td><td>${t.status}</td></tr>`)
+      .join('');
+  }
+  function route() {
+    const r = location.hash.replace('#', '') || '/';
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.dataset.page === r));
+    document.querySelectorAll('aside a').forEach(a => a.classList.toggle('active', a.dataset.route === r));
+  }
+  function toast(msg) {
+    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), 3500);
+  }
+  $('#filter').addEventListener('change', e => { filter = e.target.value; render(); });
+  $('#new-ticket').addEventListener('click', () => { $('#backdrop').classList.add('open'); $('#customer').focus(); });
+  $('#cancel').addEventListener('click', () => $('#backdrop').classList.remove('open'));
+  $('#save-settings').addEventListener('click', () => toast('Settings saved'));
+  $('#ticket-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = tickets[0].id + 1;
+    setTimeout(() => {
+      tickets.unshift({ id, subject: $('#subject').value, customer: $('#customer').value, priority: $('#priority').value, status: 'Open' });
+      $('#ticket-form').reset();
+      $('#backdrop').classList.remove('open');
+      render(id);
+      toast(`Ticket created · #${id}`);
+    }, 400);
+  });
+  window.addEventListener('hashchange', route);
+  route(); render();
+</script>
+</body>
+</html>
